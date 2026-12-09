@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>微传助手 · 开源版</title>
+<style>
+:root{
+  --bg:#0e1017; --panel:#171a24; --panel2:#1f2331; --line:#2a2f40;
+  --text:#e8eaf2; --sub:#9aa3b8; --accent:#7c6cf0; --accent2:#5a4bd6;
+  --green:#4cc38a; --red:#ef6a6a; --radius:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea{font-family:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:12px;outline:none}
+input:focus,textarea:focus{border-color:var(--accent)}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-thumb{background:#333a4d;border-radius:3px}
+
+/* 布局 */
+.app{display:flex;flex-direction:column;height:100%;max-width:900px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.logo{font-size:17px;font-weight:700;background:linear-gradient(90deg,#8f7bff,#5ad1c5);-webkit-background-clip:text;background-clip:text;color:transparent;flex:1}
+.me{display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 10px;border-radius:20px;background:var(--panel2)}
+.me:hover{background:#252a3a}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex-shrink:0}
+.myname{font-size:13px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav{display:flex;gap:4px;padding:10px 16px 0}
+.navbtn{padding:8px 18px;border-radius:12px 12px 0 0;color:var(--sub);font-size:14px}
+.navbtn.on{background:var(--panel);color:var(--text);font-weight:600}
+.content{flex:1;overflow-y:auto;padding:14px 16px;scroll-behavior:smooth}
+.msgbox{display:flex;flex-direction:column;gap:12px}
+
+/* 消息 */
+.msg{display:flex;gap:10px;align-items:flex-start;animation:fadein .25s}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg-main{flex:1;min-width:0}
+.msg-head{display:flex;align-items:baseline;gap:8px;margin-bottom:3px}
+.msg-name{font-size:13px;font-weight:600}
+.msg-time{font-size:11px;color:var(--sub)}
+.msg-text{font-size:15px;line-height:1.55;word-break:break-word;white-space:pre-wrap}
+.msg-imgs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.msg-imgs img{max-width:220px;max-height:180px;border-radius:10px;cursor:zoom-in;object-fit:cover;border:1px solid var(--line)}
+.msg-file{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:8px 14px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;font-size:13px;text-decoration:none;color:var(--text)}
+.msg-file:hover{border-color:var(--accent)}
+.sys{text-align:center;font-size:12px;color:var(--sub);padding:6px 0}
+.empty{text-align:center;color:var(--sub);font-size:13px;padding:60px 0}
+
+/* 输入区 */
+.inputbar{display:flex;align-items:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line);background:var(--panel)}
+.tools{display:flex;gap:6px;padding-bottom:6px}
+.toolbtn{width:36px;height:36px;border-radius:10px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:17px}
+.toolbtn:hover{background:#252a3a}
+.inputbox{flex:1;position:relative}
+.inputbox textarea{width:100%;min-height:44px;max-height:120px;resize:none;padding:11px 14px;font-size:15px;line-height:1.5}
+.sendbtn{width:56px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:15px;font-weight:600;flex-shrink:0}
+.sendbtn:active{opacity:.8}
+
+/* 朋友圈 */
+.moments{display:flex;flex-direction:column;gap:14px}
+.moment{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.mo-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.mo-info{flex:1;min-width:0}
+.mo-name{font-size:14px;font-weight:600}
+.mo-time{font-size:11px;color:var(--sub)}
+.mo-del{color:var(--red);font-size:12px;padding:4px 10px;border-radius:8px}
+.mo-del:hover{background:#3a2329}
+.mo-text{font-size:15px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.mo-imgs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mo-imgs img{max-width:200px;max-height:200px;border-radius:10px;cursor:zoom-in;object-fit:cover;border:1px solid var(--line)}
+.mo-acts{display:flex;gap:8px;margin-top:10px}
+.mbtn{padding:5px 12px;border-radius:8px;background:var(--panel2);font-size:12px;color:var(--sub)}
+.mbtn:hover{color:var(--text)}
+.mo-likes{font-size:12px;color:var(--green);margin-top:8px}
+.mo-cmts{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.mo-cmt{font-size:13px;background:var(--panel2);border-radius:8px;padding:6px 10px}
+.mo-cmt b{color:var(--accent)}
+.mo-cmtbox{display:flex;gap:6px;margin-top:8px}
+.mo-cmtbox input{flex:1;padding:7px 12px;font-size:13px}
+
+/* 发布朋友圈 */
+.postbox{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+.postbox textarea{width:100%;min-height:64px;resize:none;padding:10px 12px;font-size:14px}
+.post-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.post-imgs{display:flex;flex-wrap:wrap;gap:8px}
+.post-imgs img{width:70px;height:70px;border-radius:10px;object-fit:cover;border:1px solid var(--line)}
+.postbtn{padding:8px 20px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:14px}
+
+/* 弹窗 */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.show{display:flex}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;width:min(380px,90vw)}
+.mtitle{font-size:17px;font-weight:700;margin-bottom:6px}
+.msub{font-size:13px;color:var(--sub);margin-bottom:14px;line-height:1.6}
+.mbox input{width:100%;padding:11px 14px;font-size:15px}
+.mfoot{display:flex;gap:10px;margin-top:16px;justify-content:flex-end}
+.mok{padding:9px 22px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:600}
+.mcancel{padding:9px 22px;border-radius:10px;background:var(--panel2);color:var(--sub)}
+
+/* 头像颜色 */
+.color-row{display:flex;gap:8px;margin-top:8px}
+.color-dot{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent}
+.color-dot.sel{border-color:#fff}
+
+/* 图片查看 */
+.viewer{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:60;flex-direction:column;gap:12px}
+.viewer.show{display:flex}
+.viewer img{max-width:92vw;max-height:78vh;border-radius:8px}
+.vname{font-size:13px;color:var(--sub)}
+
+/* @ 面板 */
+.atpanel{position:absolute;bottom:calc(100% + 8px);left:0;right:0;background:var(--panel2);border:1px solid var(--line);border-radius:12px;max-height:180px;overflow-y:auto;display:none;z-index:30}
+.atpanel.show{display:block}
+.atitem{padding:8px 14px;font-size:14px;cursor:pointer}
+.atitem:hover{background:#252a3a}
+
+@media (max-width:640px){
+  .app{border:none}
+  .myname{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="logo">微传助手 · 开源版</div>
+    <div class="me" id="meBtn">
+      <div class="avatar" id="myAvatar">我</div>
+      <span class="myname" id="myName">访客</span>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="navbtn on" data-nav="chat">聊天</button>
+    <button class="navbtn" data-nav="moments">朋友圈</button>
+  </div>
+  <div class="content" id="content">
+    <div class="msgbox" id="chatView">
+      <div class="empty">加载中…</div>
+    </div>
+    <div class="moments" id="momentsView" style="display:none"></div>
+  </div>
+  <div class="inputbar" id="chatInput">
+    <div class="tools">
+      <button class="toolbtn" id="btnImg" title="发图片">🖼</button>
+      <button class="toolbtn" id="btnFile" title="发文件">📎</button>
+    </div>
+    <div class="inputbox">
+      <div class="atpanel" id="atPanel"></div>
+      <textarea id="text" placeholder="说点什么…（输入 @ 找人）" rows="1"></textarea>
+    </div>
+    <button class="sendbtn" id="btnSend">发送</button>
+  </div>
+  <div class="inputbar" id="momInput" style="display:none">
+    <div class="postbox" style="width:100%;margin:0">
+      <textarea id="moText" placeholder="分享点什么…"></textarea>
+      <div class="post-foot">
+        <div class="post-imgs" id="moImgs"></div>
+        <div style="display:flex;gap:8px">
+          <button class="toolbtn" id="btnMoImg">🖼</button>
+          <button class="postbtn" id="btnMoSend">发布</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="nameModal">
+  <div class="mbox">
+    <div class="mtitle">设置你的名字</div>
+    <div class="msub">这个名字会显示在你发的消息和动态上（可以随时改）</div>
+    <input id="nameInput" placeholder="输入名字" maxlength="20">
+    <div class="mfoot"><button class="mok" id="nameOk">确定</button></div>
+  </div>
+</div>
+
+<div class="modal" id="colorModal">
+  <div class="mbox">
+    <div class="mtitle">我的头像颜色</div>
+    <div class="msub">点一个你喜欢的颜色</div>
+    <div class="color-row" id="colorRow"></div>
+    <div class="mfoot"><button class="mcancel" id="colorClose">关闭</button></div>
+  </div>
+</div>
+
+<div class="viewer" id="viewer">
+  <img id="vImg" alt="">
+  <div class="vname" id="vName"></div>
+</div>
+
+<input type="file" id="fileInput" multiple style="display:none">
+<input type="file" id="imgInput" accept="image/*" multiple style="display:none">
+<input type="file" id="moImgInput" accept="image/*" multiple style="display:none">
+
+<script>
+const COLORS = ['#7c6cf0','#5ad1c5','#ef9f4a','#ef6a6a','#4aa8ef','#8fce5a','#d06ae0','#5aa0c8','#c8a05a','#a05ad0'];
+
+let myName = localStorage.getItem('oc_name') || '';
+let myColor = localStorage.getItem('oc_color') || '';
+let nextID = 0;
+let knownNames = [];
+let uploads = {chat:[], moments:[]};
+
+const $ = function(id){ return document.getElementById(id); };
+const chatView = $('chatView'), momentsView = $('momentsView'), content = $('content');
+const chatInput = $('chatInput'), momInput = $('momInput');
+
+/* 名字/颜色 */
+function ensureName(){
+  if(myName) return;
+  $('nameModal').classList.add('show');
+  $('nameInput').focus();
+}
+$('nameOk').onclick = function(){
+  let n = $('nameInput').value.trim();
+  if(!n){ alert('名字不能为空'); return; }
+  fetch('/api/name/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n})})
+    .then(function(r){return r.json()}).then(function(d){
+      if(d.ok){ myName = d.name; localStorage.setItem('oc_name', myName); refreshMe(); $('nameModal').classList.remove('show'); }
+      else { alert(d.error || '名字不能用'); }
+    }).catch(function(){ myName = n; localStorage.setItem('oc_name', myName); refreshMe(); $('nameModal').classList.remove('show'); });
+};
+$('nameInput').addEventListener('keydown', function(e){ if(e.key==='Enter') $('nameOk').click(); });
+
+function refreshMe(){
+  $('myAvatar').textContent = myName ? myName.slice(0,1) : '我';
+  $('myAvatar').style.background = myColor || '#7c6cf0';
+  $('myName').textContent = myName || '访客';
+}
+$('meBtn').onclick = function(){ $('colorModal').classList.add('show'); renderColors(); };
+function renderColors(){
+  const row = $('colorRow'); row.innerHTML = '';
+  COLORS.forEach(function(c){
+    const d = document.createElement('div');
+    d.className = 'color-dot' + (c===myColor?' sel':'');
+    d.style.background = c;
+    d.onclick = function(){ myColor = c; localStorage.setItem('oc_color', c); refreshMe(); renderColors(); };
+    row.appendChild(d);
+  });
+}
+$('colorClose').onclick = function(){ $('colorModal').classList.remove('show'); };
+
+/* 导航 */
+document.querySelectorAll('.navbtn').forEach(function(b){
+  b.onclick = function(){
+    document.querySelectorAll('.navbtn').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');
+    const nav = b.dataset.nav;
+    chatView.style.display = nav==='chat' ? 'flex' : 'none';
+    momentsView.style.display = nav==='moments' ? 'flex' : 'none';
+    chatInput.style.display = nav==='chat' ? 'flex' : 'none';
+    momInput.style.display = nav==='moments' ? 'flex' : 'none';
+    if(nav==='moments') loadMoments();
+  };
+});
+
+/* 系统提示 */
+function sys(text){
+  const d = document.createElement('div');
+  d.className = 'sys'; d.textContent = text;
+  chatView.appendChild(d);
+  scrollBottom();
+}
+function scrollBottom(){ content.scrollTop = content.scrollHeight; }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+/* 消息渲染 */
+function renderMsg(m, prepend){
+  const d = document.createElement('div');
+  d.className = 'msg';
+  const imgHtml = (m.images||[]).map(function(u){
+    const isImg = /\.(png|jpe?g|gif|webp)$/i.test(u);
+    if(isImg) return '<img src="'+esc(u)+'" data-src="'+esc(u)+'" alt="">';
+    const fname = decodeURIComponent(u.split('_').slice(1).join('_') || u);
+    return '<a class="msg-file" href="'+esc(u)+'" target="_blank">📎 '+esc(fname)+'</a>';
+  }).join('');
+  d.innerHTML = '<div class="avatar" style="background:'+esc(m.color||'#7c6cf0')+'">'+esc((m.name||'?').slice(0,1))+'</div>'+
+    '<div class="msg-main"><div class="msg-head"><span class="msg-name">'+esc(m.name)+'</span><span class="msg-time">'+esc(m.time)+'</span></div>'+
+    (m.text?'<div class="msg-text">'+esc(m.text)+'</div>':'')+
+    (imgHtml?'<div class="msg-imgs">'+imgHtml+'</div>':'')+
+    '</div>';
+  if(prepend){ chatView.insertBefore(d, chatView.firstChild); } else { chatView.appendChild(d); }
+  d.querySelectorAll('.msg-imgs img').forEach(function(img){ img.onclick = viewImage; });
+}
+function viewImage(){
+  $('viewer').classList.add('show');
+  $('vImg').src = this.dataset.src;
+  $('vName').textContent = '';
+}
+$('viewer').onclick = function(){ this.classList.remove('show'); };
+
+/* 轮询 */
+async function poll(){
+  try{
+    const r = await fetch('/api/messages?since=' + nextID);
+    const d = await r.json();
+    if(d.ok){
+      const oldCount = chatView.querySelectorAll('.msg').length;
+      d.list.forEach(function(m){ renderMsg(m); nextID = m.id; if(m.name && knownNames.indexOf(m.name)<0) knownNames.push(m.name); });
+      if(d.list.length && chatView.querySelector('.empty')) chatView.querySelector('.empty').remove();
+      if(oldCount === 0 && d.list.length) scrollBottom();
+      if(d.next) nextID = Math.max(nextID, d.next);
+    }
+  }catch(e){}
+}
+function firstLoad(){
+  chatView.innerHTML = '';
+  poll().then(function(){ scrollBottom(); });
+}
+setInterval(poll, 1500);
+
+/* 发送 */
+$('btnSend').onclick = sendText;
+function sendText(){
+  const t = $('text').value.trim();
+  if(!t && !uploads.chat.length){ return; }
+  if(!myName){ ensureName(); return; }
+  fetch('/api/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:myName,color:myColor,text:t,images:uploads.chat})})
+    .then(function(r){return r.json()}).then(function(d){
+      if(d.ok){ $('text').value=''; uploads.chat=[]; $('text').style.height='auto'; }
+      else { alert(d.error || '发送失败'); }
+    }).catch(function(){ alert('网络出问题了'); });
+}
+$('text').addEventListener('keydown', function(e){
+  if(e.key==='Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); sendText(); }
+  if(e.key==='@'){ showAtPanel(); }
+});
+$('text').addEventListener('input', function(){
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+});
+
+/* @ 提及 */
+function showAtPanel(){
+  const panel = $('atPanel'); panel.innerHTML = '';
+  if(!knownNames.length){ panel.classList.remove('show'); return; }
+  knownNames.slice(0,10).forEach(function(n){
+    const it = document.createElement('div');
+    it.className = 'atitem'; it.textContent = '@'+n;
+    it.onclick = function(){
+      $('text').value += n + ' ';
+      panel.classList.remove('show');
+      $('text').focus();
+    };
+    panel.appendChild(it);
+  });
+  panel.classList.add('show');
+}
+document.addEventListener('click', function(e){
+  if(!$('atPanel').contains(e.target)) $('atPanel').classList.remove('show');
+});
+
+/* 上传 */
+$('btnImg').onclick = function(){ $('imgInput').click(); };
+$('btnFile').onclick = function(){ $('fileInput').click(); };
+function uploadFiles(files, target){
+  const jobs = [];
+  for(let i=0;i<files.length;i++){
+    const fd = new FormData();
+    fd.append('file', files[i]);
+    jobs.push(fetch('/api/upload',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(d){
+      if(d.ok){ uploads[target].push(d.url); }
+      else { alert(d.error || '上传失败'); }
+    }).catch(function(){ alert('上传失败'); }));
+  }
+  Promise.all(jobs).then(function(){
+    if(target==='moments') renderMoImgs();
+  });
+}
+$('imgInput').onchange = function(){ uploadFiles(this.files,'chat'); this.value=''; };
+$('fileInput').onchange = function(){ uploadFiles(this.files,'chat'); this.value=''; };
+
+/* 朋友圈 */
+function renderMoImgs(){
+  const box = $('moImgs'); box.innerHTML = '';
+  uploads.moments.forEach(function(u){
+    const img = document.createElement('img');
+    img.src = u;
+    box.appendChild(img);
+  });
+}
+$('btnMoImg').onclick = function(){ $('moImgInput').click(); };
+$('moImgInput').onchange = function(){
+  uploadFiles(this.files,'moments');
+  this.value='';
+  const done = function(){
+    const imgs = [];
+    uploads.moments.forEach(function(u){ imgs.push(u); });
+    uploads.moments = imgs;
+    renderMoImgs();
+  };
+  setTimeout(done, 1200);
+};
+function loadMoments(){
+  fetch('/api/moments').then(function(r){return r.json()}).then(function(d){
+    if(!d.ok) return;
+    renderMoments(d.list);
+  }).catch(function(){});
+}
+function renderMoments(list){
+  const box = momentsView; box.innerHTML = '';
+  if(!list.length){ box.innerHTML = '<div class="empty">还没有动态，发第一条吧</div>'; return; }
+  list.forEach(function(m){
+    const it = document.createElement('div');
+    it.className = 'moment';
+    const imgs = (m.images||[]).map(function(u){
+      return '<img src="'+esc(u)+'" data-src="'+esc(u)+'" alt="">';
+    }).join('');
+    const cmts = (m.comments||[]).map(function(c){
+      return '<div class="mo-cmt"><b>'+esc(c.name)+'</b>：'+esc(c.text)+'</div>';
+    }).join('');
+    it.innerHTML = '<div class="mo-head"><div class="avatar" style="background:'+esc(m.color||'#7c6cf0')+'">'+esc((m.name||'?').slice(0,1))+'</div>'+
+      '<div class="mo-info"><div class="mo-name">'+esc(m.name)+'</div><div class="mo-time">'+esc(m.time)+'</div></div>'+
+      (m.name===myName?'<button class="mo-del" data-del="'+m.id+'">删除</button>':'')+
+      '</div>'+
+      (m.text?'<div class="mo-text">'+esc(m.text)+'</div>':'')+
+      (imgs?'<div class="mo-imgs">'+imgs+'</div>':'')+
+      '<div class="mo-acts"><button class="mbtn" data-like="'+m.id+'">赞 '+(m.likes||[]).length+'</button><button class="mbtn" data-cmt="'+m.id+'">评论</button></div>'+
+      ((m.likes||[]).length?'<div class="mo-likes">♥ '+esc((m.likes||[]).join('、'))+'</div>':'')+
+      '<div class="mo-cmts" id="cmts'+m.id+'">'+cmts+'</div>';
+    box.appendChild(it);
+    it.querySelectorAll('.mo-imgs img').forEach(function(img){ img.onclick = viewImage; });
+    it.querySelector('[data-like]').onclick = function(){ likeMoment(m.id, this); };
+    it.querySelector('[data-cmt]').onclick = function(){ showCmtBox(m.id, this); };
+    const del = it.querySelector('[data-del]');
+    if(del) del.onclick = function(){ delMoment(m.id, it); };
+  });
+}
+function likeMoment(id, btn){
+  fetch('/api/moment/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,name:myName})})
+    .then(function(r){return r.json()}).then(function(d){ if(d.ok) loadMoments(); });
+}
+function showCmtBox(id, btn){
+  const wrap = $('cmts'+id);
+  if(wrap.querySelector('.mo-cmtbox')) return;
+  const box = document.createElement('div');
+  box.className = 'mo-cmtbox';
+  box.innerHTML = '<input placeholder="说两句…" maxlength="200"><button class="mbtn" style="background:var(--accent);color:#fff">发</button>';
+  const inp = box.querySelector('input');
+  box.querySelector('button').onclick = function(){
+    const t = inp.value.trim();
+    if(!t) return;
+    fetch('/api/moment/comment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,name:myName,text:t})})
+      .then(function(r){return r.json()}).then(function(d){ if(d.ok) loadMoments(); });
+  };
+  wrap.appendChild(box);
+  inp.focus();
+}
+function delMoment(id, it){
+  if(!confirm('删掉这条动态？')) return;
+  fetch('/api/moment/del',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,name:myName})})
+    .then(function(r){return r.json()}).then(function(d){ if(d.ok){ it.remove(); } else { alert(d.error||'删不掉'); } });
+}
+$('btnMoSend').onclick = function(){
+  const t = $('moText').value.trim();
+  if(!t && !uploads.moments.length){ return; }
+  if(!myName){ ensureName(); return; }
+  fetch('/api/moment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:myName,color:myColor,text:t,images:uploads.moments})})
+    .then(function(r){return r.json()}).then(function(d){
+      if(d.ok){ $('moText').value=''; uploads.moments=[]; renderMoImgs(); loadMoments(); }
+      else { alert(d.error || '发布失败'); }
+    }).catch(function(){ alert('网络出问题了'); });
+};
+/* 启动 */
+(function init(){
+  refreshMe();
+  firstLoad();
+  if(!myName){ setTimeout(ensureName, 500); }
+})();
+</script>
+</body>
+</html>
